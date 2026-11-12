@@ -1,4 +1,9 @@
-# Python operation-pack SDK v1
+# Standalone Python operation-pack SDK v1
+
+This guide documents exported standalone PyBench APIs. Current scworkbench
+native packs use the R-only `scworkbench.operation_pack.current` contract;
+Python distribution activation is not a native R pack-authoring route.
+A compatible external issuer is required for the standalone execution protocols.
 
 SDK version, pack ABI version, and execution protocol version are different:
 this SDK scaffolds ABI-v3 packs executed through `pybench-op-v4`. Existing
@@ -29,11 +34,11 @@ scaffold_operation_pack("my pack", "my-pack", "mypack",
 
 The generated README has structural-validation, build/install, method-test and
 explicit trusted activation commands. Importing the project is inert. Its method
-test uses fake readers and proves calculation behavior only. Full authentication,
-registered dispatch, closure, promotion, relocation and recipient tests belong
-to the installed scworkbench SDK tutorial and contract driver. PyBench's own SDK
-engine test separately executes the installed handler through the existing
-protocol-v4 executor and validates both terminal receipts.
+test uses fake readers and proves calculation behavior only. PyBench's own SDK engine test executes the installed handler with authenticated
+synthetic requests through the standalone protocol-v4 executor and validates
+both terminal receipts. That does not qualify current native R integration.
+The scworkbench SDK tutorial and contract driver apply to current R-native
+packs; any separate external issuer needs its own integration qualification.
 
 ## Invocation-scoped callback surface
 
@@ -145,13 +150,15 @@ activate_operation_pack_v4(pack)  # Explicit trust decision; installation is ine
 ```
 
 Validation and activation do not execute an operation or grant source access.
-Only an R-issued process-v5 private staging capability can invoke a handler.
+Only an authenticated protocol-v5 private staging capability from a compatible
+issuer can invoke a handler. The current native R executor does not issue this
+standalone Python operation contract.
 Handlers read graphs with `readers.read_graph_parts(name)`, write bounded parts
 through `writers.open_graph(name, header)` and `write_part`/`finish`, or use
 `GraphPrimitive` and `writers.write_graph` under the collection cap. For a
 declared retained axis, use `context["graph_source_axes"][output_name]` and
 `graph_binding_from_source`; no authority handle or host path is exposed. The
-full contract and a public callback example are in `graph_abi4_candidate.md`.
+full contract and a public callback example are in `standalone_operation_packs.md`.
 Matrix-to-unbound-graph is supported; matrix-derived bindings remain fail-closed
 until core authenticates their source certificate. Python cannot promote,
 register or attest a graph independently of scworkbench.
@@ -164,7 +171,9 @@ register or attest a graph independently of scworkbench.
 3. Implement only the calculation through supplied callbacks; do not copy
    storage access, request construction, identity hashing, or receipts.
 4. Add scientific oracles and malformed-input/schedule/fault cases, then test
-   installed registered execution through the R engine's SDK lifecycle.
+   the standalone protocol executor with an authenticated fixture issuer. The
+   current R SDK lifecycle separately qualifies R-native packs; it does not
+   activate this Python distribution in the R catalog.
 5. Record source and installed identities, numeric exits, discovered/executed
    cases, skips and limitations before distribution.
 

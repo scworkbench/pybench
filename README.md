@@ -2,39 +2,32 @@
 
 Python runtime for `scworkbench` bundles.
 
-## Current Pack-Authoring Route
+## Native R integration and standalone Python APIs
 
-New Python operation packs use the bounded ABI-v3 SDK and `pybench-op-v4`.
-Start with the installed [authoring guide](src/pybench/sdk_authoring.md), not
-the historical bridge described below. The simple author model is declare
-typed inputs/outputs, read issued primitives, compute, and write primitives;
-the R engine owns source validation, lineage, receipts, and atomic publication.
+Current scworkbench native packs use the R-only
+`scworkbench.operation_pack.current` declaration. Start new native pack work
+with scworkbench's installed `sdk/operation-packs/GUIDE.md`. An R-owned method
+may invoke its separately declared Python scientific dependencies; this does
+not activate a Python distribution pack in the native R catalog.
+
+PyBench retains exported standalone Python pack helpers and protocol executors.
+Their [protocol reference](docs/standalone_operation_packs.md) describes the
+required compatible issuer, private staging authority and supported contracts.
+They are not dispatched by the current native R pack executor. The exported
+`scaffold_operation_pack()` reference generator still emits a standalone ABI3
+project for `pybench-op-v4`; its installed guide is available as:
 
 ```python
 from importlib.resources import files
 print(files("pybench").joinpath("sdk_authoring.md").read_text())
+print(files("pybench").joinpath("standalone_operation_packs.md").read_text())
 ```
 
-Scaffolding is inert: it installs and activates nothing. Linux atomic
-no-replace support is required; unsupported publication fails closed. Installed
-pack code and serialized models are trusted, not sandboxed. Check the guide's
-policy-level support table: shared schemas do not establish executable Python
-support for advanced R grants.
-
-The seven-pack standard profile consists of R packs. Their private Python
-computation is not Python-pack activation. A bundle recipient can inspect
-promoted output without a pack, but execution/replay needs the compatible
-activated pack and runtime. Package versions alone do not identify the exact
-installed instance.
-
-The older bridge and pack versions remain explicit compatibility contracts;
-they are not templates to copy into a new SDK pack. ABI-v2 packs use
-`pybench-op-v3`; ABI-v3 Python packs use `pybench-op-v4`.
-
-The generic graph ABI4/process5 implementation is under joint qualification;
-see the [candidate graph authoring contract](docs/graph_abi4_candidate.md).
-It does not replace the current ABI-v3 authoring route or establish cluster or
-publication readiness on its own.
+Scaffolding installs and activates nothing. Linux atomic no-replace support is
+required. Pack code and serialized models remain trusted, not sandboxed.
+Schema parity does not establish executable support for every native R grant.
+The seven-pack standard profile consists of current R packs; compatible source
+locks and installed receipts identify it, rather than Python ABI labels.
 
 Purpose:
 - read bundle data directly (SQLite + payload files)
@@ -45,13 +38,13 @@ Purpose:
 `pybench` does **not** own the run registry or provenance. The R engine remains
 the authority and audits every isolated Python transition before publication.
 
-## Historical Engine Bridge: Operation Protocol v2
+## Independent Engine Bridge: Operation Protocol v2
 
 Writable operation protocol v1 is disabled. `pybench-op-v2` requires an
 explicit execution capability bound to one session, preallocated run, source
 attestation, staging-root identity, checkpoint generation, and output
 allowlist. The canonical schema and fixtures are vendored byte-for-byte under
-`protocol/`; their authoritative Forge schema SHA-256 is
+`protocol/`; their authoritative schema SHA-256 is
 `d5e80b58e4f18b37d0e906e7dac127fd17fbb88ea56dd83926406691303b655b`
 (scworkbench commit `be9f006675891c65701b0e926ec4dc1c2fa141fe`, with stage-marker follow-up
 `19ef32b`).
@@ -279,9 +272,10 @@ artifact is accepted.
 
 ## Existing ABI-v1/v2 Python Pack Contracts
 
-This section documents earlier runtime seams. New ABI-v3 authoring uses the
-SDK guide linked above and `pybench-op-v4`; do not substitute these older CLI
-commands for that contract.
+This section documents still-exported standalone compatibility seams. The
+reference generator uses ABI3 and `pybench-op-v4`; current R-native authoring
+uses scworkbench's current R SDK instead. None of these CLIs independently
+issues a native execution capability.
 
 PyBench implements the Python-owned operation-pack v1 runtime seam. Installation
 is inert. Discovery and activation are explicit trust decisions:
@@ -350,8 +344,8 @@ without the pack; replay and continuation retain scworkbench's
 and explicitly activated.
 
 Operation-pack ABI v2 is an earlier supported contract with a synthetic Python
-reference implementation. The standard profile's Statistics pack uses the R
-ABI-v2 runtime; this is not Python scientific-pack qualification. Python v2
+reference implementation. The current standard profile uses R-native declarations; this standalone
+reference is not qualification of a Python scientific pack. Python v2
 packs declare one exact entry point in
 `scworkbench.operation_packs.v2`; installation and discovery remain inert, and
 activation is explicit and process-local. ABI v2 executes only through
@@ -372,8 +366,8 @@ language-neutral runtime evidence. The separate closed
 `pybench.operation_pack.python_runtime.v3` sidecar records the installed Python
 distribution, interpreter, backend, seed, and device without changing the
 shared schema. Python writes only granted private staged outputs and never
-publishes bundle state. See `docs/operation_pack_abi_v2.md` for the developer
-API and capability matrix. No official scientific v2 pack is provided.
+publishes bundle state. See [standalone protocol APIs](docs/standalone_operation_packs.md) for the
+developer API and capability boundaries. No official scientific v2 pack is provided.
 
 ## scVI Fit Summary
 
@@ -398,7 +392,8 @@ not contain the added fields.
 
 ## Authoring Boundary
 
-Use the installed SDK guide and generator for new Python packs. Handlers consume
+Use the installed PyBench SDK guide for its standalone reference generator;
+use the scworkbench R SDK for current native operation packs. Handlers consume
 issued typed readers and produce primitives through issued writers. Discovery
 and execution authenticate the installed distribution; core owns committed
 state and publication. Do not infer support for an advanced R grant from shared

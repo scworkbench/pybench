@@ -325,9 +325,10 @@ packages = ["src/{namespace}"]
         )
         (temporary / "README.md").write_text(f'''# {distribution}
 
-One synthetic Python ABI-v3 operation: `{namespace}::matrix_cell_sum`.
+One synthetic standalone Python ABI-v3 operation: `{namespace}::matrix_cell_sum`.
 Declare typed IO, request the supplied matrix_chunks reader, compute finite sums,
-and emit two primitives. Core owns authentication, alignment and atomic publication.
+and emit two primitives. A compatible external issuer must supply authenticated
+inputs and a private-stage capability; this scaffold grants no bundle authority.
 
 Static check (does not import pack code):
 ```python
@@ -336,8 +337,9 @@ validate_manifest_v3("operation-pack.json", expected_backend="Python")
 ```
 Method-only test: `PYTHONPATH=src python -m unittest discover -s tests -v`.
 This checks the calculation with fake readers; it does not authenticate a source
-or prove engine conformance. Installed registered-dispatch and lifecycle checks
-must additionally use the scworkbench SDK contract driver and tutorial.
+or prove engine conformance. Standalone protocol execution requires separately qualified authenticated
+requests and stage custody. The current R SDK tutorial qualifies R-native packs,
+not activation of this Python distribution in the R catalog.
 Build with `python -m build`; install the wheel into your explicit isolated
 environment together with the accepted PyBench wheel. Installation is inert.
 Explicit trusted discovery and activation:
@@ -347,10 +349,11 @@ from importlib.resources import files
 pack = discover_operation_pack_v3(files("{namespace}") / "operation-pack.json")
 activate_operation_pack_v3(pack)
 ```
-The scworkbench client executes the qualified name through `wb_session_run_op`
-with its configured PyBench interpreter; do not fabricate a request or receipt.
-Use the installed scworkbench SDK tutorial for bundle assembly, registered
-execution, promotion, relocation and recipient validation.
+Current scworkbench native packs use the R-only current declaration; its
+executor does not dispatch this standalone Python ABI. Use the installed PyBench
+standalone_operation_packs.md and sdk_authoring.md for these exported protocols.
+Do not fabricate a source grant, execution capability or receipt. R-owned methods
+may use declared private Python dependencies without Python-pack activation.
 
 This example accepts finite values only, sums every effective feature in exact
 cell order, and uses `chunk_size` (default 2). Both sums and per-chunk summary
