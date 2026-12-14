@@ -46,8 +46,8 @@ print(files("pybench").joinpath("standalone_operation_packs.md").read_text())
 Scaffolding installs and activates nothing. Linux atomic no-replace support is
 required. Pack code and serialized models remain trusted, not sandboxed.
 Schema parity does not establish executable support for every native R grant.
-The seven-pack standard profile consists of current R packs; compatible source
-locks and installed receipts identify it, rather than Python ABI labels.
+A distribution manifest and installation receipt identify the R packs
+shipped together. Users activate the packs they need in each process.
 
 Purpose:
 - read bundle data directly (SQLite + payload files)
@@ -373,7 +373,7 @@ without the pack; replay and continuation retain scworkbench's
 and explicitly activated.
 
 Operation-pack ABI v2 is an earlier supported contract with a synthetic Python
-reference implementation. The current standard profile uses R-native declarations; this standalone
+reference implementation. The current R packs use native declarations; this standalone
 reference is not qualification of a Python scientific pack. Python v2
 packs declare one exact entry point in
 `scworkbench.operation_packs.v2`; installation and discovery remain inert, and
