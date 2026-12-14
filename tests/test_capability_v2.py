@@ -199,16 +199,15 @@ def test_schema_and_all_fixtures_are_byte_identical_to_forge():
     forge_protocol = scworkbench_protocol_directory(REPO / "protocol")
     local = _protocol_inventory(REPO / "protocol")
     external = _protocol_inventory(forge_protocol)
-    # Python's runtime-only v4 schema is not a cross-language protocol asset.
-    python_runtime_schema = "pybench-op-v4-python-runtime.schema.json"
-    assert set(local) - set(external) == {python_runtime_schema}
-    assert local[python_runtime_schema] == (
+    inventory = json.loads((REPO / "tests/fixtures/protocol_inventory.json").read_text())
+    shared = set(inventory["shared"])
+    assert set(local) == shared | set(inventory["python_only"])
+    assert set(external) == shared | set(inventory["core_only"])
+    assert set(local) & set(external) == shared
+    for name in sorted(shared):
+        assert local[name] == external[name], name
+    assert local["pybench-op-v4-python-runtime.schema.json"] == (
         "b2ae886b2c3095159f9bb07de6a826f4e14498481600b6e2bb9656cd65637857"
-    )
-    # Graph ABI4 adds nine shared schema and identity fixtures to Phase 7.
-    assert len(external) == 44
-    assert {name: digest for name, digest in local.items() if name != python_runtime_schema} == (
-        external
     )
     assert (
         hashlib.sha256((REPO / "protocol/pybench-op-v2.schema.json").read_bytes()).hexdigest()

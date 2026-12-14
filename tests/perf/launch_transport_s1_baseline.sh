@@ -2,10 +2,10 @@
 set -euo pipefail
 set -C
 
-repo=/home/dirk/Projects/.pybench-worktrees/engine-transport-s1-stream-precode-quill-20261019
-base=/home/dirk/Projects/.pybench-worktrees/engine-simplification-quill-20261018
-python=/home/dirk/Projects/pybench/.venv/bin/python
-parent=/tmp/scwb-engine-simplification-forge-20261018
+repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+base="${PYBENCH_BASELINE_ROOT:?Set PYBENCH_BASELINE_ROOT to the baseline checkout}"
+python="${PYBENCH_PYTHON:-$repo/.venv/bin/python}"
+parent="${PYBENCH_RUN_ROOT:?Set PYBENCH_RUN_ROOT to an existing run directory}"
 work="$parent/quill_s1_baseline_retry03"
 logs="$parent/quill_s1_supervisor_retry03"
 bootstrap="$parent/quill_s1_bootstrap_retry03.log"

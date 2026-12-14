@@ -49,7 +49,16 @@ def _installed_pack_manifest() -> Path:
     return matches[0]
 
 
-MANIFEST = _installed_pack_manifest()
+REFERENCE_MANIFEST = FIXTURES / "valid/python-hyphen.json"
+
+try:
+    MANIFEST = _installed_pack_manifest()
+except metadata.PackageNotFoundError:
+    MANIFEST = None
+
+requires_reference_pack = pytest.mark.skipif(
+    MANIFEST is None, reason="requires installed scworkbench-python-pack reference distribution"
+)
 
 
 def _init_stage(root: Path) -> dict:
@@ -167,7 +176,7 @@ def test_canonical_protocol_assets_and_corpus_are_exact():
 
 
 def test_identity_scheme_defaults_and_explicit_mismatch():
-    manifest = json.loads(MANIFEST.read_text())
+    manifest = json.loads(REFERENCE_MANIFEST.read_text())
     assert "identity_scheme" not in manifest
     normalized = validate_manifest(manifest)
     assert normalized["identity_scheme"] == "scworkbench.operation_pack.canonical_json.v1"
@@ -183,14 +192,15 @@ def test_identity_scheme_defaults_and_explicit_mismatch():
 def test_canonical_identity_is_independent_process_deterministic():
     script = (
         "import json; from pybench.operation_packs import operation_pack_identity; "
-        f"print(json.dumps(operation_pack_identity({str(MANIFEST)!r}),sort_keys=True,separators=(',',':')))"
+        f"print(json.dumps(operation_pack_identity({str(REFERENCE_MANIFEST)!r}),sort_keys=True,separators=(',',':')))"
     )
     first = subprocess.check_output([sys.executable, "-c", script], text=True)
     second = subprocess.check_output([sys.executable, "-c", script], text=True)
     assert first == second
-    assert json.loads(first) == operation_pack_identity(MANIFEST)
+    assert json.loads(first) == operation_pack_identity(REFERENCE_MANIFEST)
 
 
+@requires_reference_pack
 def test_real_installed_distribution_discovery_is_inert_and_explicit(monkeypatch):
     loaded = False
 
@@ -258,6 +268,7 @@ def _assert_no_absolute_paths(value):
         assert not value.startswith("file://")
 
 
+@requires_reference_pack
 def test_relocated_distribution_manifest_is_authenticated_without_host_paths(
     tmp_path: Path, monkeypatch
 ):
@@ -285,6 +296,7 @@ def test_relocated_distribution_manifest_is_authenticated_without_host_paths(
     _assert_no_absolute_paths(runtime)
 
 
+@requires_reference_pack
 def test_manifest_copy_outside_distribution_is_rejected_before_registration(monkeypatch):
     loaded = False
 
@@ -301,6 +313,7 @@ def test_manifest_copy_outside_distribution_is_rejected_before_registration(monk
     assert not loaded
 
 
+@requires_reference_pack
 def test_activation_loads_exact_installed_entry_point_and_handlers():
     discovery = discover_operation_pack(MANIFEST)
     registration = activate_operation_pack(discovery)
@@ -308,6 +321,7 @@ def test_activation_loads_exact_installed_entry_point_and_handlers():
     assert set(registration.handlers) == {"scwbpython::affine_cell_vector"}
 
 
+@requires_reference_pack
 def test_runtime_attestation_has_frozen_shape_and_stable_content_identity():
     discovery = discover_operation_pack(MANIFEST)
     first = runtime_attestation(discovery)
@@ -469,6 +483,7 @@ def test_wheel_archive_and_malformed_direct_urls_have_unknown_revision(
     assert build_metadata["source_revision"] is None
 
 
+@requires_reference_pack
 def test_runtime_attestation_is_cwd_and_enclosing_repo_invariant(tmp_path: Path, monkeypatch):
     discovery = discover_operation_pack(MANIFEST)
     outer = tmp_path / "unrelated-pack"
@@ -533,13 +548,14 @@ def test_runtime_attestation_is_cwd_and_enclosing_repo_invariant(tmp_path: Path,
     ],
 )
 def test_malformed_manifest_rejections(mutation, code: str):
-    value = json.loads(MANIFEST.read_text())
+    value = json.loads(REFERENCE_MANIFEST.read_text())
     mutation(value)
     with pytest.raises(OperationPackError) as caught:
         validate_manifest(value)
     assert caught.value.code == code
 
 
+@requires_reference_pack
 def test_distribution_missing_version_and_entry_point_failures(monkeypatch):
     original = metadata.distribution
 
@@ -586,6 +602,7 @@ def test_distribution_missing_version_and_entry_point_failures(monkeypatch):
     assert caught.value.code == "OPERATION_PACK_ENTRY_POINT_AMBIGUOUS"
 
 
+@requires_reference_pack
 def test_handler_registration_rejects_missing_extra_noncallable_and_signature(monkeypatch):
     discovery = discover_operation_pack(MANIFEST)
     entry = discovery.entry_point
@@ -607,6 +624,7 @@ def test_handler_registration_rejects_missing_extra_noncallable_and_signature(mo
     assert entry.value == "scwbpython.entrypoint:register"
 
 
+@requires_reference_pack
 def test_real_v2_execution_receipt_and_reopen(tmp_path: Path):
     request = _init_stage(tmp_path / "stage")
     discovery, expected = _identities()
@@ -652,6 +670,7 @@ def test_real_v2_execution_receipt_and_reopen(tmp_path: Path):
         ),
     ],
 )
+@requires_reference_pack
 def test_execution_identity_substitution_fails_before_mutation(tmp_path: Path, field, value, code):
     request = _init_stage(tmp_path / field)
     _discovery, expected = _identities()
@@ -663,6 +682,7 @@ def test_execution_identity_substitution_fails_before_mutation(tmp_path: Path, f
     assert (tmp_path / field / "db/app.sqlite").read_bytes() == before
 
 
+@requires_reference_pack
 def test_manifest_tamper_between_discovery_and_activation_is_pre_registration(
     tmp_path: Path, monkeypatch
 ):
@@ -718,6 +738,7 @@ def test_manifest_tamper_between_discovery_and_activation_is_pre_registration(
     assert (tmp_path / "stage/db/app.sqlite").read_bytes() == before
 
 
+@requires_reference_pack
 def test_runtime_scheme_mismatch_is_pre_registration_and_pre_mutation(tmp_path: Path, monkeypatch):
     request = _init_stage(tmp_path / "runtime-mismatch")
     _discovery, expected = _identities()
@@ -760,6 +781,7 @@ def test_runtime_scheme_mismatch_is_pre_registration_and_pre_mutation(tmp_path: 
         ),
     ],
 )
+@requires_reference_pack
 def test_request_capability_and_contract_mismatch_is_pre_mutation(tmp_path: Path, mutate):
     request = _init_stage(tmp_path / "mismatch")
     _discovery, expected = _identities()
@@ -770,6 +792,7 @@ def test_request_capability_and_contract_mismatch_is_pre_mutation(tmp_path: Path
     assert (tmp_path / "mismatch/db/app.sqlite").read_bytes() == before
 
 
+@requires_reference_pack
 def test_handler_exception_after_write_restores_stage(tmp_path: Path, monkeypatch):
     request = _init_stage(tmp_path / "rollback")
     _discovery, expected = _identities()
@@ -787,6 +810,7 @@ def test_handler_exception_after_write_restores_stage(tmp_path: Path, monkeypatc
     assert (tmp_path / "rollback/db/app.sqlite").read_bytes() == before
 
 
+@requires_reference_pack
 def test_incomplete_output_and_forged_receipt_restore_stage(tmp_path: Path, monkeypatch):
     request = _init_stage(tmp_path / "incomplete")
     _discovery, expected = _identities()
@@ -824,6 +848,7 @@ def test_incomplete_output_and_forged_receipt_restore_stage(tmp_path: Path, monk
     assert (tmp_path / "forged/db/app.sqlite").read_bytes() == before
 
 
+@requires_reference_pack
 def test_distribution_tampering_during_activation_fails_before_stage_open(
     tmp_path: Path, monkeypatch
 ):
@@ -849,6 +874,7 @@ def test_distribution_tampering_during_activation_fails_before_stage_open(
     assert (tmp_path / "tamper/db/app.sqlite").read_bytes() == before
 
 
+@requires_reference_pack
 def test_undeclared_row_payload_schema_and_source_writes_remain_denied(tmp_path: Path):
     request = _init_stage(tmp_path / "denied")
     request["execution_capability"]["write_allowlist"].append(
@@ -862,6 +888,7 @@ def test_undeclared_row_payload_schema_and_source_writes_remain_denied(tmp_path:
         execute_operation_pack(request, MANIFEST, **expected)
 
 
+@requires_reference_pack
 def test_load_order_does_not_change_manifest_identities():
     paths = sorted((FIXTURES / "valid").glob("python-*.json"))
     forward = [operation_pack_identity(path) for path in paths]
@@ -871,6 +898,7 @@ def test_load_order_does_not_change_manifest_identities():
     )
 
 
+@requires_reference_pack
 def test_cli_discovery_execution_receipt_and_runtime_sidecar(tmp_path: Path):
     request = _init_stage(tmp_path / "cli-stage")
     discovery, expected = _identities()
@@ -922,6 +950,7 @@ def test_cli_discovery_execution_receipt_and_runtime_sidecar(tmp_path: Path):
     assert runtime["schema"] == "scworkbench.operation_pack_runtime.python.v1"
 
 
+@requires_reference_pack
 def test_killed_subprocess_is_confined_to_disposable_stage_and_retryable(tmp_path: Path):
     stage = tmp_path / "killed-stage"
     request = _init_stage(stage)

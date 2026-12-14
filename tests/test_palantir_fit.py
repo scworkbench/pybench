@@ -7,12 +7,14 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from capability_helpers import payload_allowance, sqlite_allowance, v2_request
 from pybench.ops import palantir_fit
 
 
 def test_palantir_fit_persists_relative_contained_model_path(tmp_path, monkeypatch):
+    palantir = pytest.importorskip("palantir", exc_type=ModuleNotFoundError)
     root = tmp_path / "bundle"
     (root / "db").mkdir(parents=True)
     con = sqlite3.connect(root / "db" / "app.sqlite")
@@ -43,17 +45,17 @@ def test_palantir_fit_persists_relative_contained_model_path(tmp_path, monkeypat
     monkeypatch.setattr(palantir_fit, "get_cells", lambda *_args, **_kwargs: cells)
     monkeypatch.setattr(palantir_fit, "get_space", lambda *_args, **_kwargs: fit_df)
     monkeypatch.setattr(
-        palantir_fit.palantir.utils,
+        palantir.utils,
         "run_diffusion_maps",
         lambda *_args, **_kwargs: np.ones((3, 2)),
     )
     monkeypatch.setattr(
-        palantir_fit.palantir.utils,
+        palantir.utils,
         "determine_multiscale_space",
         lambda *_args, **_kwargs: np.ones((3, 2)),
     )
     monkeypatch.setattr(
-        palantir_fit.palantir.core,
+        palantir.core,
         "run_palantir",
         lambda *_args, **_kwargs: result,
     )

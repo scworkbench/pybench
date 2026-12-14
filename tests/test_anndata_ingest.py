@@ -7,6 +7,7 @@ from pathlib import Path
 import anndata
 import numpy as np
 import pandas as pd
+import pytest
 
 from capability_helpers import payload_allowance, raw_write_bundle, sqlite_allowance
 from pybench.bundle import close_bundle
@@ -135,6 +136,7 @@ def test_space_getter_uses_canonical_present_cell_order_when_omitted(tmp_path: P
 
 
 def test_ingest_anndata_stage_writes_integer_matrix(tmp_path: Path):
+    pytest.importorskip("bpcells.experimental", exc_type=ModuleNotFoundError)
     bundle_dir = tmp_path / "mini_bundle"
     _init_min_bundle(bundle_dir)
 

@@ -27,12 +27,12 @@ pybench-operation-pack-v4 = "pybench.operation_pack_v4_cli:main"
 pybench-operation-pack-v5 = "pybench.operation_pack_v5_cli:main"
 
 [project.urls]
-Homepage = "https://gitlab.liu.se/hende58/pybench"
-Issues = "https://gitlab.liu.se/hende58/pybench/-/issues"
+Homepage = "https://github.com/scworkbench/pybench"
+Issues = "https://github.com/scworkbench/pybench/issues"
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=8.0",
+  "pytest>=8.2",
   "ruff>=0.6",
 ]
 # Heavy method stacks stay optional and separate from core bundle I/O

@@ -2,6 +2,26 @@
 
 Python runtime for `scworkbench` bundles.
 
+## Read an existing analysis
+
+Use the Python environment in the scworkbench image or install this checkout
+with `python -m pip install .` in a Python 3.11+ environment. Start with the
+bundle created by [First analysis](https://github.com/scworkbench/scworkbench/blob/master/inst/onboarding/FIRST_ANALYSIS.md).
+After closing the R session, replace the path below with the saved bundle directory.
+
+```python
+from pybench import close_bundle, open_bundle
+from pybench.getters import cells
+
+bundle = open_bundle("/path/to/bundle", access_mode="read_only")
+try:
+    print(len(cells(bundle, cell_set="all")))  # 12 for First analysis
+finally:
+    close_bundle(bundle)
+```
+
+The R engine manages runs, provenance and publication of results.
+
 ## Native R integration and standalone Python APIs
 
 Current scworkbench native packs use the R-only
@@ -195,6 +215,13 @@ python3.11 -m venv .venv
 .venv/bin/ruff check src tests
 ```
 
+The default suite reports named skips for optional integrations. The integer
+matrix ingestion test requires the image's Python BPCells backend
+(`bpcells.experimental`). Run it in the full image with that backend installed.
+Legacy ABI-v1 distribution tests require the separate
+`scworkbench-python-pack` 1.0.0rc1 reference distribution. The portable
+suite still checks its frozen manifest, identities and validation cases.
+
 The optional model profiles build on the core profile:
 
 ```bash
@@ -241,7 +268,9 @@ export PYBENCH_SCWORKBENCH_SOURCE_DIR="${SCWORKBENCH_SOURCE_DIR}"
 
 If a path variable is absent, only its external contract test is explicitly
 skipped. A configured missing path, malformed or mismatched golden identity, or
-protocol inventory/byte mismatch is a test failure. A configured scworkbench
+protocol inventory/byte mismatch is a test failure. The reviewed lists in
+`tests/fixtures/protocol_inventory.json` identify shared files, Python-only
+assets and core-only assets. All shared files must match byte for byte. A configured scworkbench
 source checkout that lacks any required R source file also fails explicitly.
 Tests never search a developer filesystem, infer a sibling checkout, or compare
 PyBench protocol files with themselves. Direct, aliased, copied-but-unbound, or

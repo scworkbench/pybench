@@ -5,7 +5,6 @@ import pickle
 import time
 from typing import Any
 
-import palantir
 import pandas as pd
 
 from pybench import close_bundle
@@ -236,6 +235,8 @@ def _run(req: dict[str, Any]) -> dict[str, Any]:
         X = _space_to_df(get_space(b, fit_space_id, cells_order=cell_ids, dims=dims))
         if root_cell not in X.index:
             raise PalantirOpError(f"root_cell missing after fit_space alignment: {root_cell}")
+
+        import palantir
 
         dm = palantir.utils.run_diffusion_maps(
             X,

@@ -11,7 +11,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pybench.prototype.palantir_typed import SCHEMA, TypedPalantirError, compute
+pytest.importorskip("palantir", exc_type=ModuleNotFoundError)
+from pybench.prototype.palantir_typed import SCHEMA, TypedPalantirError, compute  # noqa: E402
 
 ORACLE = Path(__file__).parent / "fixtures" / "phase5_palantir_old_core_oracle_30.json"
 NUMERIC_ORACLE = Path(__file__).parent / "fixtures" / "phase5_palantir_old_core_numeric_30.json"

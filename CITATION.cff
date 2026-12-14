@@ -7,5 +7,5 @@ authors:
   - family-names: "de Weerd"
     given-names: "Hendrik"
     email: "dirkdeweerd.work@gmail.com"
-repository-code: "https://gitlab.liu.se/hende58/pybench"
+repository-code: "https://github.com/scworkbench/pybench"
 license: "MIT"

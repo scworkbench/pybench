@@ -6,9 +6,7 @@ import time
 from typing import Any
 
 import numpy as np
-import palantir
 import pandas as pd
-from anndata import AnnData
 
 from pybench import close_bundle
 from pybench.artifacts_payload import write_artifact_path_2d_family_payload
@@ -119,6 +117,9 @@ def _compute_branch_masks(
         raise PalantirProjectOpError(
             "branch_probs contains missing values after alignment for branch_masks"
         )
+    import palantir
+    from anndata import AnnData
+
     ad = AnnData(X=np.zeros((len(idx), 0), dtype=float))
     ad.obs_names = idx
     ad.obs["palantir_pseudotime"] = pt.to_numpy(dtype=float)

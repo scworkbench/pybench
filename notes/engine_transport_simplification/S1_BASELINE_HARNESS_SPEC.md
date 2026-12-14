@@ -65,7 +65,7 @@ parent ownership, or change public staging paths.
 
 Run only after root releases the CPU lane. The working directory for all
 commands is the clean isolated PyBench worktree at
-`/home/dirk/Projects/.pybench-worktrees/engine-transport-s1-stream-precode-quill-20261019`.
+`$PYBENCH_CANDIDATE_ROOT`.
 The interpreter is the PyBench main `.venv` used for the recorded full-suite
 qualification, not the separate `/tmp/quill-engine-simplification-venv` used
 for R fixture/broker work. It is not modified. Record its executable SHA-256,
@@ -73,7 +73,7 @@ installed distribution versions, METADATA and RECORD digests. The work root
 is fresh and owned by this trial; never reuse a shared temporary root.
 
 ```bash
-cd /home/dirk/Projects/.pybench-worktrees/engine-transport-s1-stream-precode-quill-20261019
+cd $PYBENCH_CANDIDATE_ROOT
 bash tests/perf/launch_transport_s1_baseline.sh
 ```
 
@@ -88,7 +88,7 @@ After an implementation commit, and only after the baseline ledger is
 accepted, the runner's fixed paired mode is:
 
 ```bash
-cd /home/dirk/Projects/.pybench-worktrees/engine-transport-s1-stream-precode-quill-20261019
+cd $PYBENCH_CANDIDATE_ROOT
 bash tests/perf/launch_transport_s1_paired.sh
 ```
 
