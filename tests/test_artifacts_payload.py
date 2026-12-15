@@ -29,7 +29,7 @@ def test_golden_bundle_cell_vector_artifact_registry_and_payload(tmp_path: Path)
         row = art_get_row(b, artifact_id)
         assert row["artifact_id"] == artifact_id
         assert row["type"] == "cell_vector"
-        assert row["source_op"] == "leiden"
+        assert row["source_op"] == "metadata_cell_vector"
         assert row["cell_set"] == "core"
         assert row["provenance_snapshot_id"]
 
